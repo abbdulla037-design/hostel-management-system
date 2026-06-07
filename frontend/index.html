@@ -1,0 +1,2296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Hostel Management System</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f14;
+    --surface: #141720;
+    --surface2: #1c2030;
+    --border: #252a3a;
+    --accent: #4f8ef7;
+    --accent2: #7c5ef7;
+    --green: #22d3a0;
+    --red: #f7556b;
+    --yellow: #f7b955;
+    --text: #e8ecf5;
+    --muted: #6b7494;
+    --font-head: 'Syne', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 14px;
+    min-height: 100vh;
+    display: flex;
+    overflow-x: hidden;
+  }
+
+  /* ── SIDEBAR ── */
+  #sidebar {
+    width: 240px;
+    min-height: 100vh;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0; left: 0;
+    z-index: 100;
+    transition: transform .3s ease;
+  }
+
+  .sidebar-logo {
+    padding: 28px 24px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .sidebar-logo .logo-icon {
+    width: 36px; height: 36px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; margin-bottom: 12px;
+  }
+
+  .sidebar-logo h2 {
+    font-family: var(--font-head);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.4;
+    letter-spacing: .03em;
+    text-transform: uppercase;
+  }
+
+  .sidebar-logo p {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  nav { padding: 16px 12px; flex: 1; }
+
+  .nav-label {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: .1em;
+    padding: 0 12px;
+    margin: 16px 0 6px;
+  }
+
+  nav a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 13.5px;
+    font-weight: 400;
+    transition: all .18s;
+    cursor: pointer;
+    margin-bottom: 2px;
+  }
+
+  nav a .nav-icon { font-size: 16px; width: 20px; text-align: center; }
+  nav a:hover { background: var(--surface2); color: var(--text); }
+  nav a.active { background: rgba(79,142,247,.13); color: var(--accent); font-weight: 500; }
+  nav a.active .nav-icon { filter: drop-shadow(0 0 4px var(--accent)); }
+
+  .sidebar-footer {
+    padding: 16px;
+    border-top: 1px solid var(--border);
+  }
+
+  .admin-badge {
+    display: flex; align-items: center; gap: 10px;
+  }
+
+  .admin-avatar {
+    width: 32px; height: 32px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700;
+    font-family: var(--font-head);
+  }
+
+  .admin-info { flex: 1; }
+  .admin-info strong { font-size: 12.5px; display: block; }
+  .admin-info span { font-size: 11px; color: var(--muted); }
+
+  /* ── MAIN ── */
+  #main {
+    margin-left: 240px;
+    flex: 1;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .topbar {
+    padding: 18px 32px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky; top: 0; z-index: 50;
+  }
+
+  .topbar h1 {
+    font-family: var(--font-head);
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  .topbar-right { display: flex; gap: 10px; align-items: center; }
+
+  .btn {
+    padding: 8px 16px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    font-family: var(--font-body);
+    font-size: 13px;
+    font-weight: 500;
+    transition: all .18s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: #3a7de8; transform: translateY(-1px); box-shadow: 0 4px 16px rgba(79,142,247,.35); }
+  .btn-ghost { background: var(--surface2); color: var(--muted); border: 1px solid var(--border); }
+  .btn-ghost:hover { color: var(--text); border-color: var(--muted); }
+  .btn-danger { background: rgba(247,85,107,.15); color: var(--red); border: 1px solid rgba(247,85,107,.3); }
+  .btn-danger:hover { background: rgba(247,85,107,.25); }
+  .btn-success { background: rgba(34,211,160,.15); color: var(--green); border: 1px solid rgba(34,211,160,.3); }
+  .btn-sm { padding: 5px 10px; font-size: 12px; }
+
+  .content { padding: 28px 32px; flex: 1; }
+
+  /* ── VIEWS (pages) ── */
+  .view { display: none; animation: fadeIn .25s ease; }
+  .view.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  /* ── LOGIN PAGE ── */
+  #view-login {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    background: var(--bg);
+    padding: 40px;
+  }
+
+  .login-card {
+    width: 420px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 48px 40px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .login-card::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 180px; height: 180px;
+    background: radial-gradient(circle, rgba(79,142,247,.18), transparent 70%);
+    border-radius: 50%;
+  }
+
+  .login-card .logo-block {
+    display: flex; align-items: center; gap: 14px; margin-bottom: 32px;
+  }
+
+  .login-card .logo-block .icon {
+    width: 48px; height: 48px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px;
+  }
+
+  .login-card .logo-block h2 {
+    font-family: var(--font-head);
+    font-size: 16px;
+    line-height: 1.3;
+  }
+
+  .login-card .logo-block p { font-size: 12px; color: var(--muted); }
+
+  .login-card h3 {
+    font-family: var(--font-head);
+    font-size: 22px;
+    margin-bottom: 6px;
+  }
+
+  .login-card .subtitle { color: var(--muted); font-size: 13px; margin-bottom: 28px; }
+
+  .form-group { margin-bottom: 16px; }
+  .form-group label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; font-weight: 500; text-transform: uppercase; letter-spacing: .05em; }
+  .form-group input,
+  .form-group select,
+  .form-group textarea {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 13.5px;
+    outline: none;
+    transition: border-color .18s, box-shadow .18s;
+  }
+
+  .form-group input:focus,
+  .form-group select:focus,
+  .form-group textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(79,142,247,.15);
+  }
+
+  .form-group textarea { resize: vertical; min-height: 80px; }
+  .form-group select option { background: var(--surface2); }
+
+  .login-btn {
+    width: 100%;
+    padding: 12px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #fff;
+    border: none;
+    cursor: pointer;
+    font-family: var(--font-head);
+    transition: opacity .18s, transform .18s;
+  }
+
+  .login-btn:hover { opacity: .9; transform: translateY(-1px); }
+
+  .login-hint { font-size: 12px; color: var(--muted); text-align: center; margin-top: 16px; }
+  .login-hint span { color: var(--accent); }
+
+  /* ── STAT CARDS ── */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px 22px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color .2s, transform .2s;
+  }
+
+  .stat-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+
+  .stat-card .stat-icon {
+    width: 40px; height: 40px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    margin-bottom: 14px;
+  }
+
+  .stat-card .stat-value {
+    font-family: var(--font-head);
+    font-size: 28px;
+    font-weight: 800;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .stat-card .stat-label { font-size: 12px; color: var(--muted); font-weight: 400; }
+
+  .stat-card .stat-trend {
+    position: absolute;
+    top: 20px; right: 20px;
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 20px;
+  }
+
+  .trend-up { background: rgba(34,211,160,.15); color: var(--green); }
+  .trend-warn { background: rgba(247,185,85,.15); color: var(--yellow); }
+  .trend-red { background: rgba(247,85,107,.15); color: var(--red); }
+
+  /* ── TABLE ── */
+  .table-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    margin-bottom: 24px;
+  }
+
+  .table-header {
+    padding: 18px 22px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .table-header h3 { font-family: var(--font-head); font-size: 14px; font-weight: 700; }
+
+  .search-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 12px;
+    min-width: 220px;
+  }
+
+  .search-box input {
+    background: none;
+    border: none;
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 13px;
+    outline: none;
+    width: 100%;
+  }
+
+  .search-box input::placeholder { color: var(--muted); }
+
+  .table-scroll-wrap { overflow-x: auto; width: 100%; }
+  table { width: 100%; border-collapse: collapse; min-width: 700px; }
+  thead tr { background: var(--surface2); }
+  th {
+    text-align: left;
+    padding: 10px 12px;
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    white-space: nowrap;
+  }
+
+  td {
+    padding: 10px 12px;
+    border-top: 1px solid var(--border);
+    font-size: 12.5px;
+    color: var(--text);
+    white-space: nowrap;
+  }
+
+  tr:hover td { background: rgba(255,255,255,.025); }
+
+  /* Sticky Actions column so it's always visible */
+  th:last-child, td:last-child {
+    position: sticky;
+    right: 0;
+    background: var(--surface);
+    z-index: 1;
+    box-shadow: -3px 0 8px rgba(0,0,0,.15);
+  }
+  tr:hover td:last-child { background: var(--surface2); }
+
+  .btn-icon {
+    background: rgba(247,85,107,.12);
+    color: #f7556b;
+    border: 1px solid rgba(247,85,107,.25);
+    border-radius: 6px;
+    padding: 4px 8px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: background .2s;
+  }
+  .btn-icon:hover { background: rgba(247,85,107,.25); }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 500;
+  }
+
+  .badge-green { background: rgba(34,211,160,.15); color: var(--green); }
+  .badge-yellow { background: rgba(247,185,85,.15); color: var(--yellow); }
+  .badge-red { background: rgba(247,85,107,.15); color: var(--red); }
+  .badge-blue { background: rgba(79,142,247,.15); color: var(--accent); }
+  .badge-gray { background: rgba(107,116,148,.15); color: var(--muted); }
+
+  /* ── KEY BADGES ── */
+  .key-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: .06em;
+    padding: 2px 6px;
+    border-radius: 4px;
+    margin-left: 5px;
+    vertical-align: middle;
+    text-transform: uppercase;
+  }
+  .key-pk  { background: rgba(247,185,85,.18); color: #f7b955; border: 1px solid rgba(247,185,85,.35); }
+  .key-fk  { background: rgba(79,142,247,.18);  color: #4f8ef7; border: 1px solid rgba(79,142,247,.35); }
+  .key-uq  { background: rgba(34,211,160,.18);  color: #22d3a0; border: 1.5px dashed rgba(34,211,160,.5); }
+  .key-nn  { background: rgba(124,94,247,.18);  color: #7c5ef7; border: 1px solid rgba(124,94,247,.35); }
+  th .key-badge { font-size: 8px; padding: 1px 5px; }
+  .col-id { color: #f7b955; font-weight: 600; font-family: monospace; font-size: 13px; }
+  .col-fk { color: #4f8ef7; font-family: monospace; font-size: 12px; }
+  .schema-legend {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 10px 22px;
+    border-bottom: 1px solid var(--border);
+    font-size: 11px;
+    color: var(--muted);
+    flex-wrap: wrap;
+  }
+  .schema-legend span { display: flex; align-items: center; gap: 5px; }
+
+  .action-btns { display: flex; gap: 6px; }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.65);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    width: 520px;
+    max-width: 95vw;
+    max-height: 90vh;
+    overflow-y: auto;
+    animation: slideUp .25s ease;
+  }
+
+  @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: none; } }
+
+  .modal-head {
+    padding: 22px 26px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .modal-head h3 { font-family: var(--font-head); font-size: 15px; }
+
+  .modal-close {
+    width: 30px; height: 30px;
+    background: var(--surface2);
+    border: none;
+    border-radius: 8px;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 16px;
+    display: flex; align-items: center; justify-content: center;
+    transition: color .15s;
+  }
+
+  .modal-close:hover { color: var(--text); }
+
+  .modal-body { padding: 26px; }
+
+  .modal-footer {
+    padding: 16px 26px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+  }
+
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+  /* ── SECTION TITLE ── */
+  .section-title {
+    font-family: var(--font-head);
+    font-size: 22px;
+    font-weight: 800;
+    margin-bottom: 6px;
+  }
+
+  .section-sub { color: var(--muted); font-size: 13px; margin-bottom: 24px; }
+
+  /* ── REPORTS ── */
+  .report-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+
+  .report-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px;
+    cursor: pointer;
+    transition: all .2s;
+  }
+
+  .report-card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(79,142,247,.1); }
+
+  .report-card .ricon { font-size: 28px; margin-bottom: 14px; }
+  .report-card h4 { font-family: var(--font-head); font-size: 14px; font-weight: 700; margin-bottom: 6px; }
+  .report-card p { font-size: 12px; color: var(--muted); line-height: 1.5; }
+
+  /* ── VIVA PREP ── */
+  .viva-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+  .viva-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    cursor: pointer;
+  }
+
+  .viva-question {
+    padding: 14px 18px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .viva-q-num {
+    width: 24px; height: 24px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    font-family: var(--font-head);
+    flex-shrink: 0;
+  }
+
+  .viva-q-text { font-size: 13px; font-weight: 500; flex: 1; }
+
+  .viva-answer {
+    display: none;
+    padding: 0 18px 14px 52px;
+    font-size: 12.5px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  .viva-card.open .viva-answer { display: block; }
+  .viva-card.open { border-color: var(--accent); }
+
+  /* ── TOAST ── */
+  #toast {
+    position: fixed;
+    bottom: 30px; right: 30px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--green);
+    border-radius: 10px;
+    padding: 14px 20px;
+    font-size: 13.5px;
+    color: var(--text);
+    box-shadow: 0 8px 24px rgba(0,0,0,.4);
+    z-index: 999;
+    transform: translateY(80px);
+    opacity: 0;
+    transition: all .3s ease;
+    max-width: 300px;
+  }
+
+  #toast.show { transform: none; opacity: 1; }
+
+  /* ── EMPTY STATE ── */
+  .empty-state {
+    padding: 60px;
+    text-align: center;
+    color: var(--muted);
+  }
+
+  .empty-state .empty-icon { font-size: 40px; margin-bottom: 12px; opacity: .5; }
+  .empty-state p { font-size: 13px; }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+/* ── RESPONSIVE DESIGN ── */
+.mobile-menu-btn{
+  display:none;
+  background:var(--surface2);
+  border:1px solid var(--border);
+  color:var(--text);
+  border-radius:8px;
+  width:40px;
+  height:40px;
+  cursor:pointer;
+  font-size:18px;
+}
+
+.table-card{
+  overflow-x:auto;
+}
+
+table{
+  min-width:700px;
+}
+
+@media (max-width: 1024px){
+  .stats-grid,
+  .report-grid{
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .viva-grid,
+  .form-row{
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px){
+  body{
+    display:block;
+  }
+
+  #sidebar{
+    transform:translateX(-100%);
+    width:260px;
+  }
+
+  #sidebar.open{
+    transform:translateX(0);
+  }
+
+  #main{
+    margin-left:0;
+    width:100%;
+    max-width:100%;
+  }
+
+  .topbar{
+    padding:16px;
+    gap:12px;
+  }
+
+  .topbar h1{
+    font-size:16px;
+  }
+
+  .content{
+    padding:16px;
+  }
+
+  .mobile-menu-btn{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+
+  .stats-grid,
+  .report-grid{
+    grid-template-columns: 1fr;
+  }
+
+  .table-header{
+    flex-direction:column;
+    align-items:flex-start;
+    gap:12px;
+  }
+
+  .search-box{
+    width:100%;
+    min-width:unset;
+  }
+
+  .login-card{
+    width:100%;
+    padding:32px 22px;
+  }
+
+  .modal{
+    width:95vw;
+  }
+
+  .modal-body,
+  .modal-head,
+  .modal-footer{
+    padding-left:18px;
+    padding-right:18px;
+  }
+
+  .action-btns{
+    flex-wrap:wrap;
+  }
+}
+
+
+@media (min-width: 769px){
+  .content{
+    width:100%;
+    overflow-x:auto;
+  }
+
+  table{
+    min-width:100%;
+  }
+
+  .stats-grid{
+    grid-template-columns: repeat(auto-fit,minmax(220px,1fr));
+  }
+
+  .report-grid{
+    grid-template-columns: repeat(auto-fit,minmax(250px,1fr));
+  }
+}
+
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════════
+     BACKEND CONNECTION LAYER
+     This frontend connects to SQL Server via a Node.js/ASP.NET
+     REST API. Configure the API_BASE_URL below to point to
+     your backend server.
+═══════════════════════════════════════════════════════════ -->
+
+<!-- ══════════════════════════════════════════════
+     LOGIN PAGE (shown before sidebar)
+══════════════════════════════════════════════ -->
+<div id="view-login" style="width:100%;position:fixed;inset:0;z-index:300;display:flex;">
+  <div class="login-card">
+    <div class="logo-block">
+      <div class="icon">🏠</div>
+      <div>
+        <h2>Smart Hostel<br>Management System</h2>
+        <p>Administrator Portal</p>
+      </div>
+    </div>
+    <h3>Welcome back</h3>
+    <p class="subtitle">Sign in to your admin account</p>
+
+    <div class="form-group">
+      <label>Email Address</label>
+      <input type="email" id="login-email" placeholder="admin@hostel.edu" value="admin@hostel.edu">
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" id="login-pass" placeholder="••••••••" value="admin123">
+    </div>
+    <button class="login-btn" onclick="doLogin()">Sign In →</button>
+    <p class="login-hint">Demo: <span>admin@hostel.edu</span> / <span>admin123</span></p>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     APP SHELL (hidden until login)
+══════════════════════════════════════════════ -->
+<div id="app-shell" style="display:none;width:100%;display:none;">
+
+<!-- SIDEBAR -->
+<aside id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon">🏠</div>
+    <h2>Smart Hostel<br>Management</h2>
+    <p>Admin Panel</p>
+  </div>
+
+  <nav>
+    <div class="nav-label">Main</div>
+    <a onclick="showView('dashboard')" class="active" data-view="dashboard">
+      <span class="nav-icon">📊</span> Dashboard
+    </a>
+    <a onclick="showView('residents')" data-view="residents">
+      <span class="nav-icon">👥</span> Residents
+    </a>
+    <a onclick="showView('rooms')" data-view="rooms">
+      <span class="nav-icon">🚪</span> Rooms
+    </a>
+    <a onclick="showView('allocations')" data-view="allocations">
+      <span class="nav-icon">🔑</span> Allocations
+    </a>
+
+    <div class="nav-label">Finance</div>
+    <a onclick="showView('fees')" data-view="fees">
+      <span class="nav-icon">💳</span> Fee Records
+    </a>
+
+    <div class="nav-label">Support</div>
+    <a onclick="showView('complaints')" data-view="complaints">
+      <span class="nav-icon">📋</span> Complaints
+    </a>
+
+    <div class="nav-label">System</div>
+
+    <a onclick="showView('admins')" data-view="admins">
+      <span class="nav-icon">🛡️</span> Admin Records
+    </a>
+
+    <a onclick="showView('reports')" data-view="reports">
+      <span class="nav-icon">📈</span> Reports
+    </a>
+    <a onclick="doLogout()" style="margin-top:8px;">
+      <span class="nav-icon">🚪</span> Logout
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="admin-badge">
+      <div class="admin-avatar">A</div>
+      <div class="admin-info">
+        <strong>Admin User</strong>
+        <span>Super Admin</span>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div id="main">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <button class="mobile-menu-btn" onclick="toggleSidebar()">☰</button>
+      <h1 id="topbar-title">Dashboard</h1>
+    </div>
+    <div class="topbar-right">
+      <span style="font-size:12px;color:var(--muted);" id="topbar-time"></span>
+      <div class="admin-badge">
+        <div class="admin-avatar" style="width:28px;height:28px;font-size:11px;">A</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTENT AREA -->
+  <div class="content">
+
+    <!-- ── DASHBOARD ── -->
+    <div id="view-dashboard" class="view active">
+      <p class="section-title">Dashboard</p>
+      <p class="section-sub">Overview of Smart Hostel Management System</p>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon" style="background:rgba(79,142,247,.15);">👥</div>
+          <div class="stat-value" id="stat-residents">0</div>
+          <div class="stat-label">Total Residents</div>
+          <span class="stat-trend trend-up">Active</span>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:rgba(34,211,160,.15);">🚪</div>
+          <div class="stat-value" id="stat-rooms">0</div>
+          <div class="stat-label">Available Rooms</div>
+          <span class="stat-trend trend-up">Open</span>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:rgba(247,185,85,.15);">💳</div>
+          <div class="stat-value" id="stat-fees">0</div>
+          <div class="stat-label">Pending Fees</div>
+          <span class="stat-trend trend-warn">Pending</span>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:rgba(247,85,107,.15);">📋</div>
+          <div class="stat-value" id="stat-complaints">0</div>
+          <div class="stat-label">Open Complaints</div>
+          <span class="stat-trend trend-red">Review</span>
+        </div>
+      </div>
+
+      <!-- Recent Residents -->
+      <div class="table-card">
+        <div class="table-header">
+          <h3>Recent Residents</h3>
+          <button class="btn btn-primary btn-sm" onclick="showView('residents')">View All →</button>
+        </div>
+        <div class="table-scroll-wrap"><table>
+          <thead>
+            <tr>
+              <th>resident_id <span class="key-badge key-pk">PK</span></th>
+              <th>name</th>
+              <th>cnic <span class="key-badge key-uq">UQ</span></th>
+              <th>phone</th>
+              <th>room_id <span class="key-badge key-fk">FK</span></th>
+              <th>status</th>
+            </tr>
+          </thead>
+          <tbody id="dash-residents-table">
+            <tr><td colspan="6"><div class="empty-state"><div class="empty-icon">👥</div><p>No residents added yet</p></div></td></tr>
+          </tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <!-- ── RESIDENTS ── -->
+    <div id="view-residents" class="view">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:24px;">
+        <div>
+          <p class="section-title">Residents</p>
+          <p class="section-sub">Manage hostel resident registrations</p>
+        </div>
+        <button class="btn btn-primary" onclick="openModal('modal-resident')">+ Add Resident</button>
+      </div>
+
+      <div class="table-card">
+        <div class="table-header">
+          <h3>All Residents</h3>
+          <div class="search-box">
+            <span>🔍</span>
+            <input type="text" placeholder="Search residents..." oninput="filterTable('residents-table', this.value)">
+          </div>
+        </div>
+        <div class="schema-legend">
+          <span><span class="key-badge key-pk">PK</span> Primary Key</span>
+          <span><span class="key-badge key-uq">UQ</span> Unique</span>
+          <span><span class="key-badge key-nn">NN</span> Not Null</span>
+        </div>
+        <div class="table-scroll-wrap"><table>
+          <thead>
+            <tr>
+              <th>resident_id <span class="key-badge key-pk">PK</span></th>
+              <th>name <span class="key-badge key-nn">NN</span></th>
+              <th>cnic <span class="key-badge key-uq">UQ</span> <span class="key-badge key-nn">NN</span></th>
+              <th>phone <span class="key-badge key-nn">NN</span></th>
+              <th>email</th>
+              <th>gender</th>
+              <th>join_date <span class="key-badge key-nn">NN</span></th>
+              <th>Allocated Room <span class="key-badge key-fk">FK</span></th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="residents-table"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <!-- ── ROOMS ── -->
+    <div id="view-rooms" class="view">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:24px;">
+        <div>
+          <p class="section-title">Rooms</p>
+          <p class="section-sub">Manage room inventory and availability</p>
+        </div>
+        <button class="btn btn-primary" onclick="openModal('modal-room')">+ Add Room</button>
+      </div>
+      <div class="table-card">
+        <div class="table-header">
+          <h3>Room List</h3>
+          <div class="search-box">
+            <span>🔍</span>
+            <input type="text" placeholder="Search rooms..." oninput="filterTable('rooms-table', this.value)">
+          </div>
+        </div>
+        <div class="schema-legend">
+          <span><span class="key-badge key-pk">PK</span> Primary Key</span>
+          <span><span class="key-badge key-uq">UQ</span> Unique</span>
+          <span><span class="key-badge key-nn">NN</span> Not Null</span>
+          <span><span class="key-badge" style="background:rgba(247,85,107,.15);color:#f7556b;border:1px solid rgba(247,85,107,.3);">CHECK</span> Constraint</span>
+        </div>
+        <div class="table-scroll-wrap"><table>
+          <thead>
+            <tr>
+              <th>room_id <span class="key-badge key-pk">PK</span></th>
+              <th>room_number <span class="key-badge key-uq">UQ</span> <span class="key-badge key-nn">NN</span></th>
+              <th>floor <span class="key-badge key-nn">NN</span></th>
+              <th>capacity <span class="key-badge key-nn">NN</span> <span class="key-badge" style="background:rgba(247,85,107,.15);color:#f7556b;border:1px solid rgba(247,85,107,.3);">CHECK(1,10)</span></th>
+              <th>occupied</th>
+              <th>available beds</th>
+              <th>status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="rooms-table"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <!-- ── ALLOCATIONS ── -->
+    <div id="view-allocations" class="view">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:24px;">
+        <div>
+          <p class="section-title">Room Allocations</p>
+          <p class="section-sub">Assign residents to rooms</p>
+        </div>
+        <button class="btn btn-primary" onclick="openModal('modal-allocation')">+ Allocate Room</button>
+      </div>
+      <div class="table-card">
+        <div class="table-header"><h3>Allocation Records</h3></div>
+        <div class="schema-legend">
+          <span><span class="key-badge key-pk">PK</span> Primary Key</span>
+          <span><span class="key-badge key-fk">FK</span> Foreign Key</span>
+          <span><span class="key-badge key-uq">UQ</span> Unique (1 resident → 1 room)</span>
+          <span><span class="key-badge key-nn">NN</span> Not Null</span>
+        </div>
+        <div class="table-scroll-wrap"><table>
+          <thead>
+            <tr>
+              <th>allocation_id <span class="key-badge key-pk">PK</span></th>
+              <th>resident_id <span class="key-badge key-fk">FK</span> <span class="key-badge key-uq">UQ</span></th>
+              <th>room_id <span class="key-badge key-fk">FK</span></th>
+              <th>alloc_date <span class="key-badge key-nn">NN</span></th>
+              <th>checkout_date</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="allocations-table"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <!-- ── FEES ── -->
+    <div id="view-fees" class="view">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:24px;">
+        <div>
+          <p class="section-title">Fee Records</p>
+          <p class="section-sub">Track and manage hostel fee payments</p>
+        </div>
+        <button class="btn btn-primary" onclick="openModal('modal-fee')">+ Add Fee Record</button>
+      </div>
+      <div class="table-card">
+        <div class="table-header">
+          <h3>Fee Records</h3>
+          <div class="search-box">
+            <span>🔍</span>
+            <input type="text" placeholder="Search records..." oninput="filterTable('fees-table', this.value)">
+          </div>
+        </div>
+        <div class="schema-legend">
+          <span><span class="key-badge key-pk">PK</span> Primary Key</span>
+          <span><span class="key-badge key-fk">FK</span> Foreign Key → RESIDENT</span>
+          <span><span class="key-badge key-nn">NN</span> Not Null</span>
+          <span><span class="key-badge" style="background:rgba(247,85,107,.15);color:#f7556b;border:1px solid rgba(247,85,107,.3);">CHECK</span> Pending | Paid</span>
+        </div>
+        <div class="table-scroll-wrap"><table>
+          <thead>
+            <tr>
+              <th>fee_id <span class="key-badge key-pk">PK</span></th>
+              <th>resident_id <span class="key-badge key-fk">FK</span></th>
+              <th>month <span class="key-badge key-nn">NN</span></th>
+              <th>amount <span class="key-badge key-nn">NN</span></th>
+              <th>due_date <span class="key-badge key-nn">NN</span></th>
+              <th>status <span class="key-badge" style="background:rgba(247,85,107,.15);color:#f7556b;border:1px solid rgba(247,85,107,.3);">CHECK</span></th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="fees-table"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <!-- ── COMPLAINTS ── -->
+    <div id="view-complaints" class="view">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:24px;">
+        <div>
+          <p class="section-title">Complaints</p>
+          <p class="section-sub">Review and resolve resident complaints</p>
+        </div>
+        <button class="btn btn-primary" onclick="openModal('modal-complaint')">+ Log Complaint</button>
+      </div>
+      <div class="table-card">
+        <div class="table-header"><h3>Complaint Log</h3></div>
+        <div class="schema-legend">
+          <span><span class="key-badge key-pk">PK</span> Primary Key</span>
+          <span><span class="key-badge key-fk">FK</span> Foreign Key → RESIDENT</span>
+          <span><span class="key-badge key-nn">NN</span> Not Null</span>
+          <span><span class="key-badge" style="background:rgba(247,85,107,.15);color:#f7556b;border:1px solid rgba(247,85,107,.3);">CHECK</span> Open | In Progress | Resolved</span>
+        </div>
+        <div class="table-scroll-wrap"><table>
+          <thead>
+            <tr>
+              <th>complaint_id <span class="key-badge key-pk">PK</span></th>
+              <th>resident_id <span class="key-badge key-fk">FK</span></th>
+              <th>complaint_text <span class="key-badge key-nn">NN</span></th>
+              <th>complaint_date <span class="key-badge key-nn">NN</span></th>
+              <th>status <span class="key-badge" style="background:rgba(247,85,107,.15);color:#f7556b;border:1px solid rgba(247,85,107,.3);">CHECK</span></th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="complaints-table"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+
+    <!-- ── ADMINS ── -->
+    <div id="view-admins" class="view">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:24px;">
+        <div>
+          <p class="section-title">Admin Records</p>
+          <p class="section-sub">Track administrator accounts and login history</p>
+        </div>
+      </div>
+
+      <div class="table-card">
+        <div class="table-header">
+          <h3>Admin Accounts</h3>
+        </div>
+        <div class="table-scroll-wrap"><table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Full Name</th>
+              <th>Email</th>
+              <th>Role</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>#1</td>
+              <td>Admin User</td>
+              <td>admin@hostel.edu</td>
+              <td>Super Admin</td>
+              <td><span class="badge badge-green">Active</span></td>
+            </tr>
+          </tbody>
+        </table></div>
+      </div>
+
+      <div class="table-card">
+        <div class="table-header">
+          <h3>Admin Login History</h3>
+        </div>
+        <div class="table-scroll-wrap"><table>
+          <thead>
+            <tr>
+              <th>Login ID</th>
+              <th>Admin</th>
+              <th>Login Time</th>
+              <th>Logout Time</th>
+              <th>IP Address</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>#1</td>
+              <td>Admin User</td>
+              <td>2026-05-18 09:00 AM</td>
+              <td>2026-05-18 05:00 PM</td>
+              <td>192.168.1.10</td>
+            </tr>
+          </tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <!-- ── REPORTS ── -->
+    <div id="view-reports" class="view">
+      <p class="section-title">Reports</p>
+      <p class="section-sub">Generate system reports for analysis</p>
+      <div class="report-grid">
+        <div class="report-card" onclick="generateReport('pending-fees')">
+          <div class="ricon">💳</div>
+          <h4>Pending Fees Report</h4>
+          <p>View all residents with outstanding fee payments and due dates</p>
+        </div>
+        <div class="report-card" onclick="generateReport('available-rooms')">
+          <div class="ricon">🚪</div>
+          <h4>Available Rooms Report</h4>
+          <p>List of all rooms with available beds and capacity details</p>
+        </div>
+        <div class="report-card" onclick="generateReport('open-complaints')">
+          <div class="ricon">📋</div>
+          <h4>Open Complaints Report</h4>
+          <p>All unresolved complaints requiring admin attention</p>
+        </div>
+        <div class="report-card" onclick="generateReport('all-residents')">
+          <div class="ricon">👥</div>
+          <h4>All Residents Report</h4>
+          <p>Complete list of current hostel residents with details</p>
+        </div>
+        <div class="report-card" onclick="generateReport('room-occupancy')">
+          <div class="ricon">📊</div>
+          <h4>Room Occupancy Report</h4>
+          <p>Room-wise occupancy breakdown and bed availability</p>
+        </div>
+        <div class="report-card" onclick="generateReport('paid-fees')">
+          <div class="ricon">✅</div>
+          <h4>Paid Fees Summary</h4>
+          <p>Summary of all collected fee payments by month</p>
+        </div>
+      </div>
+      <div id="report-output" style="margin-top:24px;display:none;"></div>
+    </div>
+
+    
+    </div><!-- /content -->
+</div><!-- /main -->
+</div><!-- /app-shell -->
+
+<!-- ══════════════ MODALS ══════════════ -->
+
+<!-- Resident Modal -->
+<div class="modal-overlay" id="modal-resident">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>➕ Add Resident</h3>
+      <button class="modal-close" onclick="closeModal('modal-resident')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group"><label>Full Name</label><input id="r-name" type="text" placeholder="e.g. Ali Khan"></div>
+        <div class="form-group"><label>CNIC</label><input id="r-cnic" type="text" placeholder="35202-1234567-1"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Phone</label><input id="r-phone" type="text" placeholder="03001234567"></div>
+        <div class="form-group"><label>Email</label><input id="r-email" type="email" placeholder="ali@email.com"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Gender</label><select id="r-gender"><option>Male</option><option>Female</option></select></div>
+        <div class="form-group"><label>Join Date</label><input id="r-joindate" type="date"></div>
+      </div>
+      <div class="form-group"><label>Address</label><textarea id="r-address" placeholder="Full address..."></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-resident')">Cancel</button>
+      <button class="btn btn-primary" onclick="addResident()">Add Resident</button>
+    </div>
+  </div>
+</div>
+
+<!-- Room Modal -->
+<div class="modal-overlay" id="modal-room">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>➕ Add Room</h3>
+      <button class="modal-close" onclick="closeModal('modal-room')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group"><label>Room Number</label><input id="rm-no" type="text" placeholder="e.g. A-101"></div>
+        <div class="form-group"><label>Floor Number</label><input id="rm-floor" type="number" placeholder="1"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Capacity</label><input id="rm-cap" type="number" placeholder="4"></div>
+        <div class="form-group"><label>Status</label><select id="rm-status"><option>Available</option><option>Full</option><option>Maintenance</option></select></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-room')">Cancel</button>
+      <button class="btn btn-primary" onclick="addRoom()">Add Room</button>
+    </div>
+  </div>
+</div>
+
+<!-- Allocation Modal -->
+<div class="modal-overlay" id="modal-allocation">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>🔑 Allocate Room</h3>
+      <button class="modal-close" onclick="closeModal('modal-allocation')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group"><label>Resident</label><select id="al-resident"></select></div>
+      <div class="form-group"><label>Room</label><select id="al-room"></select></div>
+      <div class="form-row">
+        <div class="form-group"><label>Allocation Date</label><input id="al-date" type="date"></div>
+        <div class="form-group"><label>Checkout Date (optional)</label><input id="al-checkout" type="date"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-allocation')">Cancel</button>
+      <button class="btn btn-primary" onclick="addAllocation()">Allocate</button>
+    </div>
+  </div>
+</div>
+
+<!-- Fee Modal -->
+<div class="modal-overlay" id="modal-fee">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>💳 Add Fee Record</h3>
+      <button class="modal-close" onclick="closeModal('modal-fee')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group"><label>Resident</label><select id="fe-resident"></select></div>
+      <div class="form-row">
+        <div class="form-group"><label>Month-Year</label><input id="fe-month" type="text" placeholder="May-2025"></div>
+        <div class="form-group"><label>Amount (PKR)</label><input id="fe-amount" type="number" placeholder="5000"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Due Date</label><input id="fe-due" type="date"></div>
+        <div class="form-group"><label>Status</label><select id="fe-status"><option>Pending</option><option>Paid</option></select></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-fee')">Cancel</button>
+      <button class="btn btn-primary" onclick="addFee()">Add Record</button>
+    </div>
+  </div>
+</div>
+
+<!-- Complaint Modal -->
+<div class="modal-overlay" id="modal-complaint">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>📋 Log Complaint</h3>
+      <button class="modal-close" onclick="closeModal('modal-complaint')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group"><label>Resident</label><select id="cp-resident"></select></div>
+      <div class="form-group"><label>Complaint Details</label><textarea id="cp-text" placeholder="Describe the complaint..."></textarea></div>
+      <div class="form-row">
+        <div class="form-group"><label>Date</label><input id="cp-date" type="date"></div>
+        <div class="form-group"><label>Status</label><select id="cp-status"><option>Open</option><option>In Progress</option><option>Resolved</option></select></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-complaint')">Cancel</button>
+      <button class="btn btn-primary" onclick="addComplaint()">Submit</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+
+<script>
+// ══════════════════════════════════════════════════════════════
+//  BACKEND API CONFIGURATION
+//  Change this URL to your Node.js / ASP.NET Core backend URL
+//  e.g. "http://localhost:3000/api" or "http://localhost:5000/api"
+// ══════════════════════════════════════════════════════════════
+const API_BASE = 'http://localhost:3000/api';  // ← UPDATE THIS
+
+// ── Generic fetch wrapper ─────────────────────────────────────
+async function apiCall(endpoint, method = 'GET', body = null) {
+    const opts = {
+        method,
+        headers: { 'Content-Type': 'application/json' }
+    };
+    if (body) opts.body = JSON.stringify(body);
+    try {
+        const res = await fetch(API_BASE + endpoint, opts);
+        if (!res.ok) {
+            const err = await res.json().catch(() => ({ message: res.statusText }));
+            throw new Error(err.message || 'API error');
+        }
+        return await res.json();
+    } catch (e) {
+        // If backend not connected, fall back to local data mode
+        console.warn('[API] Backend not available, using local mode:', e.message);
+        return null;
+    }
+}
+
+// ── API Functions ─────────────────────────────────────────────
+
+async function api_GetStats()                   { return apiCall('/stats'); }
+
+// Residents — CRUD + UPDATE
+async function api_GetResidents()               { return apiCall('/residents'); }
+async function api_AddResident(d)               { return apiCall('/residents', 'POST', d); }
+async function api_UpdateResident(id, d)        { return apiCall('/residents/' + id, 'PUT', d); }
+async function api_DeleteResident(id)           { return apiCall('/residents/' + id, 'DELETE'); }
+
+// Rooms — CRUD + UPDATE
+async function api_GetRooms()                   { return apiCall('/rooms'); }
+async function api_AddRoom(d)                   { return apiCall('/rooms', 'POST', d); }
+async function api_UpdateRoom(id, d)            { return apiCall('/rooms/' + id, 'PUT', d); }
+async function api_DeleteRoom(id)               { return apiCall('/rooms/' + id, 'DELETE'); }
+
+// Allocations — CRUD + CHECKOUT
+async function api_GetAllocations()             { return apiCall('/allocations'); }
+async function api_AddAllocation(d)             { return apiCall('/allocations', 'POST', d); }
+async function api_CheckoutAllocation(id, d)    { return apiCall('/allocations/' + id + '/checkout', 'PUT', d); }
+async function api_DeleteAllocation(id)         { return apiCall('/allocations/' + id, 'DELETE'); }
+
+// Fees — CRUD + PAY + UPDATE
+async function api_GetFees()                    { return apiCall('/fees'); }
+async function api_AddFee(d)                    { return apiCall('/fees', 'POST', d); }
+async function api_UpdateFee(id, d)             { return apiCall('/fees/' + id, 'PUT', d); }
+async function api_MarkFeePaid(id)              { return apiCall('/fees/' + id + '/pay', 'PUT'); }
+async function api_DeleteFee(id)                { return apiCall('/fees/' + id, 'DELETE'); }
+
+// Complaints — CRUD + RESOLVE + UPDATE
+async function api_GetComplaints()              { return apiCall('/complaints'); }
+async function api_AddComplaint(d)              { return apiCall('/complaints', 'POST', d); }
+async function api_UpdateComplaint(id, d)       { return apiCall('/complaints/' + id, 'PUT', d); }
+async function api_ResolveComplaint(id)         { return apiCall('/complaints/' + id + '/resolve', 'PUT'); }
+async function api_DeleteComplaint(id)          { return apiCall('/complaints/' + id, 'DELETE'); }
+
+// Admins
+async function api_GetAdmins()                  { return apiCall('/admins'); }
+async function api_AddAdmin(d)                  { return apiCall('/admins', 'POST', d); }
+async function api_DeleteAdmin(id)              { return apiCall('/admins/' + id, 'DELETE'); }
+
+// Auth
+async function api_Login(email, pass)           { return apiCall('/auth/login', 'POST', { email, password: pass }); }
+</script>
+
+<script>
+
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+}
+
+document.addEventListener('click', function(e){
+  const sidebar = document.getElementById('sidebar');
+  const btn = document.querySelector('.mobile-menu-btn');
+  if(window.innerWidth <= 768){
+    if(sidebar && btn && !sidebar.contains(e.target) && !btn.contains(e.target)){
+      sidebar.classList.remove('open');
+    }
+  }
+});
+
+
+// ══════════════════════════════════════════════
+//  DATA STORE
+// ══════════════════════════════════════════════
+let data = {
+  residents: [],
+  rooms: [],
+  allocations: [],
+  fees: [],
+  complaints: [],
+  nextId: { residents: 1, rooms: 1, allocations: 1, fees: 1, complaints: 1 }
+};
+
+// Seed sample data
+function seedData() {
+  data.residents = [
+    { id: 1, name: 'Ali Khan', cnic: '35202-1234567-1', phone: '03001234567', email: 'ali@gmail.com', gender: 'Male', address: 'Lahore', joinDate: '2025-01-10' },
+    { id: 2, name: 'Ahmed Raza', cnic: '35202-9876543-2', phone: '03111234567', email: 'ahmed@gmail.com', gender: 'Male', address: 'Rawalpindi', joinDate: '2025-02-01' },
+    { id: 3, name: 'Sara Malik', cnic: '35202-5555555-3', phone: '03211234567', email: 'sara@gmail.com', gender: 'Female', address: 'Islamabad', joinDate: '2025-03-15' },
+  ];
+  data.rooms = [
+    { id: 1, number: 'A-101', floor: 1, capacity: 4, occupied: 2, status: 'Available' },
+    { id: 2, number: 'A-102', floor: 1, capacity: 2, occupied: 2, status: 'Full' },
+    { id: 3, number: 'B-201', floor: 2, capacity: 3, occupied: 0, status: 'Available' },
+  ];
+  data.allocations = [
+    { id: 1, residentId: 1, roomId: 1, allocDate: '2025-01-10', checkoutDate: '' },
+    { id: 2, residentId: 2, roomId: 1, allocDate: '2025-02-01', checkoutDate: '' },
+  ];
+  data.fees = [
+    { id: 1, residentId: 1, month: 'May-2025', amount: 5000, dueDate: '2025-05-31', status: 'Pending', payDate: '' },
+    { id: 2, residentId: 2, month: 'May-2025', amount: 5000, dueDate: '2025-05-31', status: 'Paid', payDate: '2025-05-10' },
+    { id: 3, residentId: 3, month: 'Apr-2025', amount: 5000, dueDate: '2025-04-30', status: 'Pending', payDate: '' },
+  ];
+  data.complaints = [
+    { id: 1, residentId: 1, text: 'Water supply issue in bathroom.', date: '2025-05-01', status: 'Open' },
+    { id: 2, residentId: 3, text: 'Electricity fluctuation in room B-201.', date: '2025-05-08', status: 'In Progress' },
+  ];
+  data.nextId = { residents: 4, rooms: 4, allocations: 3, fees: 4, complaints: 3 };
+}
+
+// ══════════════════════════════════════════════
+//  AUTH
+// ══════════════════════════════════════════════
+async function doLogin() {
+  const email = document.getElementById('login-email').value;
+  const pass  = document.getElementById('login-pass').value;
+
+  // Try backend authentication first
+  const result = await api_Login(email, pass);
+
+  if (result && result.success) {
+    // ✅ Backend auth succeeded
+    document.getElementById('view-login').style.display = 'none';
+    document.getElementById('app-shell').style.display = 'flex';
+    await loadAllFromBackend();
+    updateClock();
+    setInterval(updateClock, 1000);
+    showToast('✅ Login successful. Welcome, ' + result.full_name + '!');
+  } else if (email === 'admin@hostel.edu' && pass === 'admin123') {
+    // ✅ Demo / local fallback (backend not connected)
+    document.getElementById('view-login').style.display = 'none';
+    document.getElementById('app-shell').style.display = 'flex';
+    seedData();
+    renderAll();
+    updateClock();
+    setInterval(updateClock, 1000);
+    showToast('✅ Login successful (demo mode). Welcome, Admin!');
+  } else {
+    showToast('❌ Incorrect credentials. Try demo values.', 'red');
+  }
+}
+
+// Load all data from backend API (replaces seedData when connected)
+async function loadAllFromBackend() {
+  const [residents, rooms, allocations, fees, complaints] = await Promise.all([
+    api_GetResidents(),
+    api_GetRooms(),
+    api_GetAllocations(),
+    api_GetFees(),
+    api_GetComplaints()
+  ]);
+
+  if (residents) data.residents = residents.map(r => ({
+    id: r.resident_id, name: r.name, cnic: r.cnic, phone: r.phone,
+    email: r.email || '', gender: r.gender, address: r.address || '', joinDate: r.join_date || ''
+  }));
+  if (rooms) data.rooms = rooms.map(r => ({
+    id: r.room_id, number: r.room_number, floor: r.floor,
+    capacity: r.capacity, occupied: r.occupied, status: r.status
+  }));
+  if (allocations) data.allocations = allocations.map(a => ({
+    id: a.allocation_id, residentId: a.resident_id, residentName: a.resident_name || '',
+    roomId: a.room_id, roomNumber: a.room_number || '',
+    allocDate: a.alloc_date || '', checkoutDate: a.checkout_date || ''
+  }));
+  if (fees) data.fees = fees.map(f => ({
+    id: f.fee_id, residentId: f.resident_id, residentName: f.resident_name || '',
+    month: f.month, amount: f.amount, dueDate: f.due_date || '', payDate: f.pay_date || '', status: f.status
+  }));
+  if (complaints) data.complaints = complaints.map(c => ({
+    id: c.complaint_id, residentId: c.resident_id, residentName: c.resident_name || '',
+    text: c.complaint_text, date: c.complaint_date || '', status: c.status
+  }));
+
+  renderAll();
+  loadAdmins();
+}
+
+function doLogout() {
+  document.getElementById('app-shell').style.display = 'none';
+  document.getElementById('view-login').style.display = 'flex';
+  showToast('Logged out successfully.');
+}
+
+// ══════════════════════════════════════════════
+//  NAVIGATION
+// ══════════════════════════════════════════════
+const titles = {
+  dashboard: 'Dashboard', residents: 'Residents', rooms: 'Rooms',
+  allocations: 'Room Allocations', fees: 'Fee Records',
+  complaints: 'Complaints', admins: 'Admin Records', reports: 'Reports'
+};
+
+function showView(name) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-' + name).classList.add('active');
+  document.querySelectorAll('nav a[data-view]').forEach(a => a.classList.remove('active'));
+  const link = document.querySelector(`nav a[data-view="${name}"]`);
+  if (link) link.classList.add('active');
+  document.getElementById('topbar-title').textContent = titles[name] || name;
+  if (name === 'allocations') populateResidentSelects();
+  if (name === 'fees') populateResidentSelects();
+  if (name === 'complaints') populateResidentSelects();
+  if (window.innerWidth <= 768) {
+    document.getElementById('sidebar').classList.remove('open');
+  }
+}
+
+// ══════════════════════════════════════════════
+//  RENDER FUNCTIONS
+// ══════════════════════════════════════════════
+function renderAll() {
+  renderStats();
+  renderResidents();
+  renderRooms();
+  renderAllocations();
+  renderFees();
+  renderComplaints();
+  renderDashResidents();
+}
+
+function getResidentName(id) {
+  const r = data.residents.find(x => x.id === id);
+  return r ? r.name : 'Unknown';
+}
+
+function getRoomNumber(id) {
+  const r = data.rooms.find(x => x.id === id);
+  return r ? r.number : 'Unknown';
+}
+
+function renderStats() {
+  document.getElementById('stat-residents').textContent = data.residents.length;
+  document.getElementById('stat-rooms').textContent = data.rooms.filter(r => r.status === 'Available').length;
+  document.getElementById('stat-fees').textContent = data.fees.filter(f => f.status === 'Pending').length;
+  document.getElementById('stat-complaints').textContent = data.complaints.filter(c => c.status === 'Open').length;
+}
+
+function renderDashResidents() {
+  const tbody = document.getElementById('dash-residents-table');
+  if (!data.residents.length) {
+    tbody.innerHTML = `<tr><td colspan="6"><div class="empty-state"><div class="empty-icon">👥</div><p>No residents added yet</p></div></td></tr>`;
+    return;
+  }
+  const getAlloc = (id) => {
+    const a = data.allocations.find(x => x.residentId === id && !x.checkoutDate);
+    if (!a) return '—';
+    return a.roomNumber || getRoomNumber(a.roomId);
+  };
+  tbody.innerHTML = data.residents.slice(-5).reverse().map(r => `
+    <tr>
+      <td>#${r.id}</td>
+      <td><strong>${r.name}</strong></td>
+      <td>${r.cnic}</td>
+      <td>${r.phone}</td>
+      <td>${getAlloc(r.id) !== '—' ? `<span class="badge badge-blue">${getAlloc(r.id)}</span>` : '—'}</td>
+      <td><span class="badge badge-green">Active</span></td>
+    </tr>
+  `).join('');
+}
+
+function renderResidents() {
+  const tbody = document.getElementById('residents-table');
+  if (!data.residents.length) {
+    tbody.innerHTML = `<tr><td colspan="8"><div class="empty-state"><div class="empty-icon">👥</div><p>No residents yet. Click "+ Add Resident" to add one.</p></div></td></tr>`;
+    return;
+  }
+  tbody.innerHTML = data.residents.map(r => {
+    const alloc = data.allocations.find(a => Number(a.residentId) === Number(r.id) && !a.checkoutDate);
+    const roomInfo = alloc
+      ? `<span class="badge badge-blue" title="FK → Room #${alloc.roomId}">${alloc.roomNumber}</span>`
+      : '<span class="badge badge-yellow">No Room</span>';
+    return `
+    <tr>
+      <td>#${r.id}</td>
+      <td><strong>${r.name}</strong></td>
+      <td>${r.cnic}</td>
+      <td>${r.phone}</td>
+      <td>${r.email || '—'}</td>
+      <td><span class="badge ${r.gender === 'Male' ? 'badge-blue' : 'badge-green'}">${r.gender}</span></td>
+      <td>${r.joinDate}</td>
+      <td>${roomInfo}</td>
+      <td class="action-btns">
+        <button class="btn btn-ghost btn-sm" onclick="editResident(${r.id})" title="Edit">✏️ Edit</button>
+        <button class="btn-icon" onclick="deleteRecord('residents', ${r.id})" title="Delete">🗑</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function renderRooms() {
+  const tbody = document.getElementById('rooms-table');
+  if (!data.rooms.length) {
+    tbody.innerHTML = `<tr><td colspan="7"><div class="empty-state"><div class="empty-icon">🚪</div><p>No rooms yet.</p></div></td></tr>`;
+    return;
+  }
+  tbody.innerHTML = data.rooms.map(r => `
+    <tr>
+      <td>#${r.id}</td>
+      <td><strong>${r.number}</strong></td>
+      <td>Floor ${r.floor}</td>
+      <td>${r.capacity}</td>
+      <td>${r.occupied}</td>
+      <td>${r.capacity - r.occupied}</td>
+      <td><span class="badge ${r.status === 'Available' ? 'badge-green' : r.status === 'Full' ? 'badge-red' : 'badge-yellow'}">${r.status}</span></td>
+      <td class="action-btns">
+        <button class="btn btn-ghost btn-sm" onclick="editRoom(${r.id})" title="Edit">✏️ Edit</button>
+        <button class="btn-icon" onclick="deleteRecord('rooms', ${r.id})" title="Delete">🗑</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function renderAllocations() {
+  const tbody = document.getElementById('allocations-table');
+  if (!data.allocations.length) {
+    tbody.innerHTML = `<tr><td colspan="6"><div class="empty-state"><div class="empty-icon">🔑</div><p>No allocations yet.</p></div></td></tr>`;
+    return;
+  }
+  tbody.innerHTML = data.allocations.map(a => `
+    <tr>
+      <td>#${a.id}</td>
+      <td><strong>${a.residentName}</strong> <small style="color:var(--muted)">(FK→Resident #${a.residentId})</small></td>
+      <td><span class="badge badge-blue">${a.roomNumber}</span> <small style="color:var(--muted)">(FK→Room #${a.roomId})</small></td>
+      <td>${a.allocDate}</td>
+      <td>${a.checkoutDate || '—'}</td>
+      <td class="action-btns">
+        ${!a.checkoutDate || a.checkoutDate >= today() ? `<button class="btn btn-ghost btn-sm" onclick="checkoutAllocation(${a.id}, ${a.roomId})" title="Check Out">🚪 Checkout</button>` : ''}
+        <button class="btn-icon" onclick="deleteRecord('allocations', ${a.id})" title="Delete">🗑</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function renderFees() {
+  const tbody = document.getElementById('fees-table');
+  if (!data.fees.length) {
+    tbody.innerHTML = `<tr><td colspan="7"><div class="empty-state"><div class="empty-icon">💳</div><p>No fee records yet.</p></div></td></tr>`;
+    return;
+  }
+  tbody.innerHTML = data.fees.map(f => `
+    <tr>
+      <td>#${f.id}</td>
+      <td><strong>${f.residentName}</strong> <small style="color:var(--muted)">(FK→#${f.residentId})</small></td>
+      <td>${f.month}</td>
+      <td>PKR ${Number(f.amount).toLocaleString()}</td>
+      <td>${f.dueDate}</td>
+      <td><span class="badge ${f.status === 'Paid' ? 'badge-green' : 'badge-yellow'}">${f.status}</span></td>
+      <td class="action-btns">
+        ${f.status === 'Pending' ? `<button class="btn btn-success btn-sm" onclick="markPaid(${f.id})">✓ Mark Paid</button>` : ''}
+        <button class="btn btn-ghost btn-sm" onclick="editFee(${f.id})" title="Edit">✏️ Edit</button>
+        <button class="btn-icon" onclick="deleteRecord('fees', ${f.id})" title="Delete">🗑</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function renderComplaints() {
+  const tbody = document.getElementById('complaints-table');
+  if (!data.complaints.length) {
+    tbody.innerHTML = `<tr><td colspan="6"><div class="empty-state"><div class="empty-icon">📋</div><p>No complaints logged.</p></div></td></tr>`;
+    return;
+  }
+  tbody.innerHTML = data.complaints.map(c => `
+    <tr>
+      <td>#${c.id}</td>
+      <td><strong>${c.residentName}</strong> <small style="color:var(--muted)">(FK→#${c.residentId})</small></td>
+      <td style="max-width:300px;">${c.text}</td>
+      <td>${c.date}</td>
+      <td><span class="badge ${c.status === 'Resolved' ? 'badge-green' : c.status === 'In Progress' ? 'badge-yellow' : 'badge-red'}">${c.status}</span></td>
+      <td class="action-btns">
+        ${c.status !== 'Resolved' ? `<button class="btn btn-success btn-sm" onclick="resolveComplaint(${c.id})">✓ Resolve</button>` : ''}
+        <button class="btn btn-ghost btn-sm" onclick="editComplaint(${c.id})" title="Edit">✏️ Edit</button>
+        <button class="btn-icon" onclick="deleteRecord('complaints', ${c.id})" title="Delete">🗑</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+// ══════════════════════════════════════════════
+//  ADD RECORDS
+// ══════════════════════════════════════════════
+async function addResident() {
+  const name = document.getElementById('r-name').value.trim();
+  const cnic = document.getElementById('r-cnic').value.trim();
+  const phone = document.getElementById('r-phone').value.trim();
+  const email = document.getElementById('r-email').value.trim();
+  const gender = document.getElementById('r-gender').value;
+  const address = document.getElementById('r-address').value.trim();
+  const join_date = document.getElementById('r-joindate').value || today();
+
+  if (!name || !cnic || !phone) { showToast('⚠️ Name, CNIC, and Phone are required.', 'yellow'); return; }
+
+  const result = await api_AddResident({ name, cnic, phone, email, gender, address, join_date });
+  if (result) {
+    closeModal('modal-resident');
+    ['r-name','r-cnic','r-phone','r-email','r-address'].forEach(id => document.getElementById(id).value = '');
+    await loadAllFromBackend();
+    showToast('✅ Resident added successfully!');
+  } else {
+    showToast('❌ Failed to add resident. Check if CNIC already exists.', 'red');
+  }
+}
+
+async function addRoom() {
+  const room_number = document.getElementById('rm-no').value.trim();
+  const floor = parseInt(document.getElementById('rm-floor').value) || 1;
+  const capacity = parseInt(document.getElementById('rm-cap').value);
+  const status = document.getElementById('rm-status').value;
+
+  if (!room_number || !capacity) { showToast('⚠️ Room number and capacity required.', 'yellow'); return; }
+
+  const result = await api_AddRoom({ room_number, floor, capacity, status });
+  if (result) {
+    closeModal('modal-room');
+    ['rm-no','rm-floor','rm-cap'].forEach(id => document.getElementById(id).value = '');
+    await loadAllFromBackend();
+    showToast('✅ Room added!');
+  } else {
+    showToast('❌ Failed to add room. Room number may already exist.', 'red');
+  }
+}
+
+async function addAllocation() {
+  const resident_id = parseInt(document.getElementById('al-resident').value);
+  const room_id = parseInt(document.getElementById('al-room').value);
+  const alloc_date = document.getElementById('al-date').value || today();
+  const checkout_val = document.getElementById('al-checkout').value;
+  const checkout_date = (checkout_val && checkout_val.trim() !== '') ? checkout_val : null;
+
+  if (!resident_id || !room_id) { showToast('⚠️ Select resident and room.', 'yellow'); return; }
+
+  // Check if resident already has active allocation
+  const existing = data.allocations.find(a => a.residentId === resident_id && !a.checkoutDate);
+  if (existing) {
+    showToast('⚠️ This resident already has an active room: ' + (existing.roomNumber || 'assigned'), 'yellow');
+    return;
+  }
+
+  const result = await api_AddAllocation({ resident_id, room_id, alloc_date, checkout_date });
+  if (result) {
+    closeModal('modal-allocation');
+    await loadAllFromBackend();
+    showToast('✅ Room allocated successfully!');
+  } else {
+    showToast('❌ Failed to allocate. Check if resident already has a room or room is full.', 'red');
+  }
+}
+
+async function addFee() {
+  const resident_id = parseInt(document.getElementById('fe-resident').value);
+  const month = document.getElementById('fe-month').value.trim();
+  const amount = parseFloat(document.getElementById('fe-amount').value);
+  const due_date = document.getElementById('fe-due').value || today();
+  const status = document.getElementById('fe-status').value;
+
+  if (!resident_id || !month || !amount) { showToast('⚠️ Resident, month, and amount required.', 'yellow'); return; }
+
+  const result = await api_AddFee({ resident_id, month, amount, due_date, status });
+  if (result) {
+    closeModal('modal-fee');
+    await loadAllFromBackend();
+    showToast('✅ Fee record added!');
+  } else {
+    showToast('❌ Failed to add fee record.', 'red');
+  }
+}
+
+async function addComplaint() {
+  const resident_id = parseInt(document.getElementById('cp-resident').value);
+  const complaint_text = document.getElementById('cp-text').value.trim();
+  const complaint_date = document.getElementById('cp-date').value || today();
+  const status = document.getElementById('cp-status').value;
+
+  if (!resident_id || !complaint_text) { showToast('⚠️ Resident and complaint details required.', 'yellow'); return; }
+
+  const result = await api_AddComplaint({ resident_id, complaint_text, complaint_date, status });
+  if (result) {
+    document.getElementById('cp-text').value = '';
+    closeModal('modal-complaint');
+    await loadAllFromBackend();
+    showToast('✅ Complaint logged!');
+  } else {
+    showToast('❌ Failed to log complaint.', 'red');
+  }
+}
+
+async function markPaid(id) {
+  const result = await api_MarkFeePaid(id);
+  if (result) {
+    await loadAllFromBackend();
+    showToast('✅ Fee marked as Paid!');
+  } else {
+    showToast('❌ Failed to mark fee as paid.', 'red');
+  }
+}
+
+async function resolveComplaint(id) {
+  const result = await api_ResolveComplaint(id);
+  if (result) {
+    await loadAllFromBackend();
+    showToast('✅ Complaint resolved!');
+  } else {
+    showToast('❌ Failed to resolve complaint.', 'red');
+  }
+}
+
+async function deleteRecord(table, id) {
+  let result = null;
+  if (table === 'residents')   result = await api_DeleteResident(id);
+  if (table === 'rooms')       result = await api_DeleteRoom(id);
+  if (table === 'allocations') result = await api_DeleteAllocation(id);
+  if (table === 'fees')        result = await api_DeleteFee(id);
+  if (table === 'complaints')  result = await api_DeleteComplaint(id);
+  if (result) {
+    await loadAllFromBackend();
+    showToast('🗑 Deleted — cascaded to linked records.');
+  } else {
+    data[table] = data[table].filter(x => x.id !== id);
+    renderAll();
+    showToast('🗑 Record deleted (local).');
+  }
+}
+
+// ══════════════════════════════════════════════
+//  POPULATE SELECTS
+// ══════════════════════════════════════════════
+function populateResidentSelects() {
+  const ids = ['al-resident','fe-resident','cp-resident'];
+  ids.forEach(id => {
+    const sel = document.getElementById(id);
+    if (!sel) return;
+    sel.innerHTML = data.residents.map(r => `<option value="${r.id}">${r.name}</option>`).join('');
+    if (!data.residents.length) sel.innerHTML = '<option>No residents added yet</option>';
+  });
+  const roomSel = document.getElementById('al-room');
+  if (roomSel) roomSel.innerHTML = data.rooms.filter(r => r.status !== 'Full').map(r => `<option value="${r.id}">${r.room_number || r.number} (Floor ${r.floor}) — ${r.occupied}/${r.capacity} occupied</option>`).join('');
+  if (roomSel && !data.rooms.filter(r => r.status !== 'Full').length) roomSel.innerHTML = '<option>No available rooms</option>';
+}
+
+// ══════════════════════════════════════════════
+//  SEARCH / FILTER
+// ══════════════════════════════════════════════
+function filterTable(tbodyId, query) {
+  const tbody = document.getElementById(tbodyId);
+  const rows = tbody.querySelectorAll('tr');
+  rows.forEach(row => {
+    row.style.display = row.textContent.toLowerCase().includes(query.toLowerCase()) ? '' : 'none';
+  });
+}
+
+// ══════════════════════════════════════════════
+//  REPORTS
+// ══════════════════════════════════════════════
+function generateReport(type) {
+  const out = document.getElementById('report-output');
+  out.style.display = 'block';
+  let html = '';
+
+  if (type === 'pending-fees') {
+    const pending = data.fees.filter(f => f.status === 'Pending');
+    html = reportTable('Pending Fees', ['Resident', 'Month', 'Amount', 'Due Date'],
+      pending.map(f => [getResidentName(f.residentId), f.month, `PKR ${Number(f.amount).toLocaleString()}`, f.dueDate]));
+  } else if (type === 'available-rooms') {
+    const avail = data.rooms.filter(r => r.status === 'Available');
+    html = reportTable('Available Rooms', ['Room No.', 'Floor', 'Capacity', 'Available Beds'],
+      avail.map(r => [r.number, `Floor ${r.floor}`, r.capacity, r.capacity - r.occupied]));
+  } else if (type === 'open-complaints') {
+    const open = data.complaints.filter(c => c.status !== 'Resolved');
+    html = reportTable('Open Complaints', ['Resident', 'Complaint', 'Date', 'Status'],
+      open.map(c => [getResidentName(c.residentId), c.text.substring(0, 60) + '...', c.date, c.status]));
+  } else if (type === 'all-residents') {
+    html = reportTable('All Residents', ['ID', 'Name', 'CNIC', 'Phone', 'Gender', 'Join Date'],
+      data.residents.map(r => [`#${r.id}`, r.name, r.cnic, r.phone, r.gender, r.joinDate]));
+  } else if (type === 'room-occupancy') {
+    html = reportTable('Room Occupancy', ['Room', 'Floor', 'Capacity', 'Occupied', 'Free', 'Status'],
+      data.rooms.map(r => [r.number, `Floor ${r.floor}`, r.capacity, r.occupied, r.capacity - r.occupied, r.status]));
+  } else if (type === 'paid-fees') {
+    const paid = data.fees.filter(f => f.status === 'Paid');
+    html = reportTable('Paid Fees', ['Resident', 'Month', 'Amount', 'Paid Date'],
+      paid.map(f => [getResidentName(f.residentId), f.month, `PKR ${Number(f.amount).toLocaleString()}`, f.payDate || '—']));
+  }
+
+  out.innerHTML = html;
+  showToast('📊 Report generated!');
+}
+
+function reportTable(title, headers, rows) {
+  if (!rows.length) return `<div class="table-card"><div class="table-header"><h3>${title}</h3></div><div class="empty-state"><p>No data available for this report.</p></div></div>`;
+  return `
+    <div class="table-card">
+      <div class="table-header"><h3>${title}</h3><span style="font-size:12px;color:var(--muted);">${rows.length} record(s)</span></div>
+      <div class="table-scroll-wrap"><table><thead><tr>${headers.map(h => `<th>${h}</th>`).join('')}</tr></thead>
+      <tbody>${rows.map(row => `<tr>${row.map(cell => `<td>${cell}</td>`).join('')}</tr>`).join('')}</tbody>
+      </table></div>
+    </div>`;
+}
+
+// ══════════════════════════════════════════════
+//  MODALS
+// ══════════════════════════════════════════════
+async function openModal(id) {
+  document.getElementById(id).classList.add('open');
+  // Always refresh residents and rooms from DB before opening any modal
+  const [freshResidents, freshRooms] = await Promise.all([api_GetResidents(), api_GetRooms()]);
+  if (freshResidents) data.residents = freshResidents.map(r => ({ ...r, id: r.resident_id }));
+  if (freshRooms)     data.rooms     = freshRooms.map(r => ({ ...r, id: r.room_id, number: r.room_number }));
+  populateResidentSelects();
+  // Set today's date on date fields
+  const modal = document.getElementById(id);
+  modal.querySelectorAll('input[type=date]').forEach(el => { if (!el.value) el.value = today(); });
+}
+
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+document.querySelectorAll('.modal-overlay').forEach(el => {
+  el.addEventListener('click', function(e) { if (e.target === this) this.classList.remove('open'); });
+});
+
+// ══════════════════════════════════════════════
+//  UTILITIES
+// ══════════════════════════════════════════════
+function today() { return new Date().toISOString().split('T')[0]; }
+
+function showToast(msg, type) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.borderLeftColor = type === 'red' ? 'var(--red)' : type === 'yellow' ? 'var(--yellow)' : 'var(--green)';
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+function updateClock() {
+  const el = document.getElementById('topbar-time');
+  if (el) el.textContent = new Date().toLocaleString('en-PK', { dateStyle: 'medium', timeStyle: 'short' });
+}
+
+// ══════════════════════════════════════════════
+//  EDIT / UPDATE FUNCTIONS
+// ══════════════════════════════════════════════
+
+// ── Edit Resident ──────────────────────────────
+function editResident(id) {
+  const r = data.residents.find(x => x.id === id);
+  if (!r) return;
+  const html = `
+    <div class="modal-overlay open" id="edit-resident-modal">
+      <div class="modal">
+        <div class="modal-head">
+          <h3>✏️ Edit Resident <span style="color:var(--accent)">#${r.id}</span></h3>
+          <button class="modal-close" onclick="document.getElementById('edit-resident-modal').remove()">✕</button>
+        </div>
+        <div class="modal-body">
+          <div class="form-row">
+            <div class="form-group"><label>Full Name</label><input id="er-name" value="${r.name}"></div>
+            <div class="form-group"><label>CNIC</label><input id="er-cnic" value="${r.cnic}"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Phone</label><input id="er-phone" value="${r.phone}"></div>
+            <div class="form-group"><label>Email</label><input id="er-email" value="${r.email || ''}"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Gender</label>
+              <select id="er-gender">
+                <option ${r.gender==='Male'?'selected':''}>Male</option>
+                <option ${r.gender==='Female'?'selected':''}>Female</option>
+              </select>
+            </div>
+            <div class="form-group"><label>Address</label><input id="er-address" value="${r.address || ''}"></div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-ghost" onclick="document.getElementById('edit-resident-modal').remove()">Cancel</button>
+          <button class="btn btn-primary" onclick="saveResident(${id})">💾 Save Changes</button>
+        </div>
+      </div>
+    </div>`;
+  document.body.insertAdjacentHTML('beforeend', html);
+}
+
+async function saveResident(id) {
+  const payload = {
+    name:    document.getElementById('er-name').value.trim(),
+    cnic:    document.getElementById('er-cnic').value.trim(),
+    phone:   document.getElementById('er-phone').value.trim(),
+    email:   document.getElementById('er-email').value.trim(),
+    gender:  document.getElementById('er-gender').value,
+    address: document.getElementById('er-address').value.trim()
+  };
+  const result = await api_UpdateResident(id, payload);
+  if (result) {
+    document.getElementById('edit-resident-modal').remove();
+    await loadAllFromBackend();
+    showToast('✅ Resident updated! Changes reflected in Fees & Complaints.');
+  } else {
+    showToast('❌ Failed to update resident.', 'red');
+  }
+}
+
+// ── Edit Room ──────────────────────────────────
+function editRoom(id) {
+  const r = data.rooms.find(x => x.id === id);
+  if (!r) return;
+  const html = `
+    <div class="modal-overlay open" id="edit-room-modal">
+      <div class="modal">
+        <div class="modal-head">
+          <h3>✏️ Edit Room <span style="color:var(--accent)">${r.number}</span></h3>
+          <button class="modal-close" onclick="document.getElementById('edit-room-modal').remove()">✕</button>
+        </div>
+        <div class="modal-body">
+          <div class="form-row">
+            <div class="form-group"><label>Room Number</label><input id="erm-no" value="${r.number}"></div>
+            <div class="form-group"><label>Floor</label><input id="erm-floor" type="number" value="${r.floor}"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Capacity</label><input id="erm-cap" type="number" value="${r.capacity}"></div>
+            <div class="form-group"><label>Status</label>
+              <select id="erm-status">
+                <option ${r.status==='Available'?'selected':''}>Available</option>
+                <option ${r.status==='Full'?'selected':''}>Full</option>
+                <option ${r.status==='Maintenance'?'selected':''}>Maintenance</option>
+                <option ${r.status==='Partially Occupied'?'selected':''}>Partially Occupied</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-ghost" onclick="document.getElementById('edit-room-modal').remove()">Cancel</button>
+          <button class="btn btn-primary" onclick="saveRoom(${id})">💾 Save Changes</button>
+        </div>
+      </div>
+    </div>`;
+  document.body.insertAdjacentHTML('beforeend', html);
+}
+
+async function saveRoom(id) {
+  const payload = {
+    room_number: document.getElementById('erm-no').value.trim(),
+    floor:       parseInt(document.getElementById('erm-floor').value),
+    capacity:    parseInt(document.getElementById('erm-cap').value),
+    status:      document.getElementById('erm-status').value
+  };
+  const result = await api_UpdateRoom(id, payload);
+  if (result) {
+    document.getElementById('edit-room-modal').remove();
+    await loadAllFromBackend();
+    showToast('✅ Room updated! Occupancy re-synced.');
+  } else {
+    showToast('❌ Failed to update room.', 'red');
+  }
+}
+
+// ── Checkout Allocation ────────────────────────
+async function checkoutAllocation(id, roomId) {
+  const result = await api_CheckoutAllocation(id, { checkout_date: today(), room_id: roomId });
+  if (result) {
+    await loadAllFromBackend();
+    showToast('✅ Resident checked out. Room count updated.');
+  } else {
+    showToast('❌ Checkout failed.', 'red');
+  }
+}
+
+// ── Edit Fee ───────────────────────────────────
+function editFee(id) {
+  const f = data.fees.find(x => x.id === id);
+  if (!f) return;
+  const html = `
+    <div class="modal-overlay open" id="edit-fee-modal">
+      <div class="modal">
+        <div class="modal-head">
+          <h3>✏️ Edit Fee Record <span style="color:var(--accent)">#${f.id}</span></h3>
+          <button class="modal-close" onclick="document.getElementById('edit-fee-modal').remove()">✕</button>
+        </div>
+        <div class="modal-body">
+          <p style="font-size:12px;color:var(--muted);margin-bottom:16px;">Resident: <strong style="color:var(--text)">${f.residentName}</strong> (FK → #${f.residentId})</p>
+          <div class="form-row">
+            <div class="form-group"><label>Month</label><input id="ef-month" value="${f.month}"></div>
+            <div class="form-group"><label>Amount (PKR)</label><input id="ef-amount" type="number" value="${f.amount}"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Due Date</label><input id="ef-due" type="date" value="${f.dueDate}"></div>
+            <div class="form-group"><label>Status</label>
+              <select id="ef-status">
+                <option ${f.status==='Pending'?'selected':''}>Pending</option>
+                <option ${f.status==='Paid'?'selected':''}>Paid</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-ghost" onclick="document.getElementById('edit-fee-modal').remove()">Cancel</button>
+          <button class="btn btn-primary" onclick="saveFee(${id})">💾 Save Changes</button>
+        </div>
+      </div>
+    </div>`;
+  document.body.insertAdjacentHTML('beforeend', html);
+}
+
+async function saveFee(id) {
+  const payload = {
+    month:    document.getElementById('ef-month').value.trim(),
+    amount:   parseFloat(document.getElementById('ef-amount').value),
+    due_date: document.getElementById('ef-due').value,
+    status:   document.getElementById('ef-status').value
+  };
+  const result = await api_UpdateFee(id, payload);
+  if (result) {
+    document.getElementById('edit-fee-modal').remove();
+    await loadAllFromBackend();
+    showToast('✅ Fee record updated!');
+  } else {
+    showToast('❌ Failed to update fee.', 'red');
+  }
+}
+
+// ── Edit Complaint ─────────────────────────────
+function editComplaint(id) {
+  const c = data.complaints.find(x => x.id === id);
+  if (!c) return;
+  const html = `
+    <div class="modal-overlay open" id="edit-complaint-modal">
+      <div class="modal">
+        <div class="modal-head">
+          <h3>✏️ Edit Complaint <span style="color:var(--accent)">#${c.id}</span></h3>
+          <button class="modal-close" onclick="document.getElementById('edit-complaint-modal').remove()">✕</button>
+        </div>
+        <div class="modal-body">
+          <p style="font-size:12px;color:var(--muted);margin-bottom:16px;">Resident: <strong style="color:var(--text)">${c.residentName}</strong> (FK → #${c.residentId})</p>
+          <div class="form-group"><label>Complaint Details</label>
+            <textarea id="ec-text">${c.text}</textarea>
+          </div>
+          <div class="form-group"><label>Status</label>
+            <select id="ec-status">
+              <option ${c.status==='Open'?'selected':''}>Open</option>
+              <option ${c.status==='In Progress'?'selected':''}>In Progress</option>
+              <option ${c.status==='Resolved'?'selected':''}>Resolved</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-ghost" onclick="document.getElementById('edit-complaint-modal').remove()">Cancel</button>
+          <button class="btn btn-primary" onclick="saveComplaint(${id})">💾 Save Changes</button>
+        </div>
+      </div>
+    </div>`;
+  document.body.insertAdjacentHTML('beforeend', html);
+}
+
+async function saveComplaint(id) {
+  const payload = {
+    complaint_text: document.getElementById('ec-text').value.trim(),
+    status:         document.getElementById('ec-status').value
+  };
+  const result = await api_UpdateComplaint(id, payload);
+  if (result) {
+    document.getElementById('edit-complaint-modal').remove();
+    await loadAllFromBackend();
+    showToast('✅ Complaint updated!');
+  } else {
+    showToast('❌ Failed to update complaint.', 'red');
+  }
+}
+
+// Also load admins on page load
+async function loadAdmins() {
+  const admins = await api_GetAdmins();
+  if (!admins) return;
+  const tbody = document.getElementById('admins-table');
+  if (!tbody) return;
+  tbody.innerHTML = admins.map(a => `
+    <tr>
+      <td>#${a.admin_id}</td>
+      <td><strong>${a.full_name}</strong></td>
+      <td>${a.email}</td>
+      <td><span class="badge badge-blue">${a.role}</span></td>
+      <td>${a.created_at ? a.created_at.split('T')[0] : '—'}</td>
+      <td><button class="btn-icon" onclick="deleteAdmin(${a.admin_id})">🗑</button></td>
+    </tr>`).join('');
+}
+
+async function deleteAdmin(id) {
+  const result = await api_DeleteAdmin(id);
+  if (result) { await loadAdmins(); showToast('🗑 Admin deleted.'); }
+}
+
+function copySQL(id) {
+  const text = document.getElementById(id).textContent;
+  navigator.clipboard.writeText(text).then(() => showToast('📋 Copied to clipboard!'));
+}
+
+</script>
+</body>
+</html>
