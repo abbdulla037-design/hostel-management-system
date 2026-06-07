@@ -1407,49 +1407,40 @@ async function apiCall(endpoint, method = 'GET', body = null) {
     }
 }
 
-// ── API Functions ─────────────────────────────────────────────
+// ── API Functions matching SQL Stored Procedures ─────────────
 
-async function api_GetStats()                   { return apiCall('/stats'); }
+// sp_GetDashboardStats
+async function api_GetStats()            { return apiCall('/stats'); }
 
-// Residents — CRUD + UPDATE
-async function api_GetResidents()               { return apiCall('/residents'); }
-async function api_AddResident(d)               { return apiCall('/residents', 'POST', d); }
-async function api_UpdateResident(id, d)        { return apiCall('/residents/' + id, 'PUT', d); }
-async function api_DeleteResident(id)           { return apiCall('/residents/' + id, 'DELETE'); }
+// CRUD: Residents
+async function api_GetResidents()        { return apiCall('/residents'); }
+async function api_AddResident(data)     { return apiCall('/residents', 'POST', data); }
+async function api_DeleteResident(id)    { return apiCall('/residents/' + id, 'DELETE'); }
 
-// Rooms — CRUD + UPDATE
-async function api_GetRooms()                   { return apiCall('/rooms'); }
-async function api_AddRoom(d)                   { return apiCall('/rooms', 'POST', d); }
-async function api_UpdateRoom(id, d)            { return apiCall('/rooms/' + id, 'PUT', d); }
-async function api_DeleteRoom(id)               { return apiCall('/rooms/' + id, 'DELETE'); }
+// CRUD: Rooms
+async function api_GetRooms()            { return apiCall('/rooms'); }
+async function api_AddRoom(data)         { return apiCall('/rooms', 'POST', data); }
+async function api_DeleteRoom(id)        { return apiCall('/rooms/' + id, 'DELETE'); }
 
-// Allocations — CRUD + CHECKOUT
-async function api_GetAllocations()             { return apiCall('/allocations'); }
-async function api_AddAllocation(d)             { return apiCall('/allocations', 'POST', d); }
-async function api_CheckoutAllocation(id, d)    { return apiCall('/allocations/' + id + '/checkout', 'PUT', d); }
-async function api_DeleteAllocation(id)         { return apiCall('/allocations/' + id, 'DELETE'); }
+// CRUD: Allocations
+async function api_GetAllocations()      { return apiCall('/allocations'); }
+async function api_AddAllocation(data)   { return apiCall('/allocations', 'POST', data); }
+async function api_DeleteAllocation(id)  { return apiCall('/allocations/' + id, 'DELETE'); }
 
-// Fees — CRUD + PAY + UPDATE
-async function api_GetFees()                    { return apiCall('/fees'); }
-async function api_AddFee(d)                    { return apiCall('/fees', 'POST', d); }
-async function api_UpdateFee(id, d)             { return apiCall('/fees/' + id, 'PUT', d); }
-async function api_MarkFeePaid(id)              { return apiCall('/fees/' + id + '/pay', 'PUT'); }
-async function api_DeleteFee(id)                { return apiCall('/fees/' + id, 'DELETE'); }
+// CRUD: Fees
+async function api_GetFees()             { return apiCall('/fees'); }
+async function api_AddFee(data)          { return apiCall('/fees', 'POST', data); }
+async function api_MarkFeePaid(id)       { return apiCall('/fees/' + id + '/pay', 'PUT'); }
+async function api_DeleteFee(id)         { return apiCall('/fees/' + id, 'DELETE'); }
 
-// Complaints — CRUD + RESOLVE + UPDATE
-async function api_GetComplaints()              { return apiCall('/complaints'); }
-async function api_AddComplaint(d)              { return apiCall('/complaints', 'POST', d); }
-async function api_UpdateComplaint(id, d)       { return apiCall('/complaints/' + id, 'PUT', d); }
-async function api_ResolveComplaint(id)         { return apiCall('/complaints/' + id + '/resolve', 'PUT'); }
-async function api_DeleteComplaint(id)          { return apiCall('/complaints/' + id, 'DELETE'); }
-
-// Admins
-async function api_GetAdmins()                  { return apiCall('/admins'); }
-async function api_AddAdmin(d)                  { return apiCall('/admins', 'POST', d); }
-async function api_DeleteAdmin(id)              { return apiCall('/admins/' + id, 'DELETE'); }
+// CRUD: Complaints
+async function api_GetComplaints()       { return apiCall('/complaints'); }
+async function api_AddComplaint(data)    { return apiCall('/complaints', 'POST', data); }
+async function api_ResolveComplaint(id)  { return apiCall('/complaints/' + id + '/resolve', 'PUT'); }
+async function api_DeleteComplaint(id)   { return apiCall('/complaints/' + id, 'DELETE'); }
 
 // Auth
-async function api_Login(email, pass)           { return apiCall('/auth/login', 'POST', { email, password: pass }); }
+async function api_Login(email, pass)    { return apiCall('/auth/login', 'POST', { email, password: pass }); }
 </script>
 
 <script>
@@ -1553,7 +1544,7 @@ async function loadAllFromBackend() {
 
   if (residents) data.residents = residents.map(r => ({
     id: r.resident_id, name: r.name, cnic: r.cnic, phone: r.phone,
-    email: r.email || '', gender: r.gender, address: r.address || '', joinDate: r.join_date || ''
+    email: r.email || '', gender: r.gender, address: r.address || '', joinDate: r.join_date ? r.join_date.toString().split('T')[0] : ''
   }));
   if (rooms) data.rooms = rooms.map(r => ({
     id: r.room_id, number: r.room_number, floor: r.floor,
@@ -1562,7 +1553,7 @@ async function loadAllFromBackend() {
   if (allocations) data.allocations = allocations.map(a => ({
     id: a.allocation_id, residentId: a.resident_id, residentName: a.resident_name || '',
     roomId: a.room_id, roomNumber: a.room_number || '',
-    allocDate: a.alloc_date || '', checkoutDate: a.checkout_date || ''
+    allocDate: a.alloc_date ? a.alloc_date.toString().split('T')[0] : '', checkoutDate: (a.checkout_date && a.checkout_date !== null) ? a.checkout_date.toString().split('T')[0] : ''
   }));
   if (fees) data.fees = fees.map(f => ({
     id: f.fee_id, residentId: f.resident_id, residentName: f.resident_name || '',
@@ -1574,7 +1565,6 @@ async function loadAllFromBackend() {
   }));
 
   renderAll();
-  loadAdmins();
 }
 
 function doLogout() {
@@ -1667,7 +1657,11 @@ function renderResidents() {
     return;
   }
   tbody.innerHTML = data.residents.map(r => {
-    const alloc = data.allocations.find(a => Number(a.residentId) === Number(r.id) && !a.checkoutDate);
+    const alloc = data.allocations.find(a => {
+      const aid = Number(a.residentId);
+      const rid = Number(r.id);
+      return aid === rid && (!a.checkoutDate || a.checkoutDate === '' || a.checkoutDate === null);
+    });
     const roomInfo = alloc
       ? `<span class="badge badge-blue" title="FK → Room #${alloc.roomId}">${alloc.roomNumber}</span>`
       : '<span class="badge badge-yellow">No Room</span>';
@@ -1682,8 +1676,7 @@ function renderResidents() {
       <td>${r.joinDate}</td>
       <td>${roomInfo}</td>
       <td class="action-btns">
-        <button class="btn btn-ghost btn-sm" onclick="editResident(${r.id})" title="Edit">✏️ Edit</button>
-        <button class="btn-icon" onclick="deleteRecord('residents', ${r.id})" title="Delete">🗑</button>
+        <button class="btn-icon" onclick="deleteRecord(\'residents\', ${r.id})" title="Delete">🗑</button>
       </td>
     </tr>`;
   }).join('');
@@ -1705,8 +1698,7 @@ function renderRooms() {
       <td>${r.capacity - r.occupied}</td>
       <td><span class="badge ${r.status === 'Available' ? 'badge-green' : r.status === 'Full' ? 'badge-red' : 'badge-yellow'}">${r.status}</span></td>
       <td class="action-btns">
-        <button class="btn btn-ghost btn-sm" onclick="editRoom(${r.id})" title="Edit">✏️ Edit</button>
-        <button class="btn-icon" onclick="deleteRecord('rooms', ${r.id})" title="Delete">🗑</button>
+        <button class="btn-icon" onclick="deleteRecord(\'rooms\', ${r.id})" title="Delete">🗑</button>
       </td>
     </tr>
   `).join('');
@@ -1726,8 +1718,7 @@ function renderAllocations() {
       <td>${a.allocDate}</td>
       <td>${a.checkoutDate || '—'}</td>
       <td class="action-btns">
-        ${!a.checkoutDate || a.checkoutDate >= today() ? `<button class="btn btn-ghost btn-sm" onclick="checkoutAllocation(${a.id}, ${a.roomId})" title="Check Out">🚪 Checkout</button>` : ''}
-        <button class="btn-icon" onclick="deleteRecord('allocations', ${a.id})" title="Delete">🗑</button>
+        <button class="btn-icon" onclick="deleteRecord(\'allocations\', ${a.id})" title="Delete">🗑</button>
       </td>
     </tr>
   `).join('');
@@ -1749,8 +1740,7 @@ function renderFees() {
       <td><span class="badge ${f.status === 'Paid' ? 'badge-green' : 'badge-yellow'}">${f.status}</span></td>
       <td class="action-btns">
         ${f.status === 'Pending' ? `<button class="btn btn-success btn-sm" onclick="markPaid(${f.id})">✓ Mark Paid</button>` : ''}
-        <button class="btn btn-ghost btn-sm" onclick="editFee(${f.id})" title="Edit">✏️ Edit</button>
-        <button class="btn-icon" onclick="deleteRecord('fees', ${f.id})" title="Delete">🗑</button>
+        <button class="btn-icon" onclick="deleteRecord(\'fees\', ${f.id})" title="Delete">🗑</button>
       </td>
     </tr>
   `).join('');
@@ -1771,8 +1761,7 @@ function renderComplaints() {
       <td><span class="badge ${c.status === 'Resolved' ? 'badge-green' : c.status === 'In Progress' ? 'badge-yellow' : 'badge-red'}">${c.status}</span></td>
       <td class="action-btns">
         ${c.status !== 'Resolved' ? `<button class="btn btn-success btn-sm" onclick="resolveComplaint(${c.id})">✓ Resolve</button>` : ''}
-        <button class="btn btn-ghost btn-sm" onclick="editComplaint(${c.id})" title="Edit">✏️ Edit</button>
-        <button class="btn-icon" onclick="deleteRecord('complaints', ${c.id})" title="Delete">🗑</button>
+        <button class="btn-icon" onclick="deleteRecord(\'complaints\', ${c.id})" title="Delete">🗑</button>
       </td>
     </tr>
   `).join('');
@@ -1822,30 +1811,32 @@ async function addRoom() {
   }
 }
 
+let isAllocating = false;
 async function addAllocation() {
+  if (isAllocating) return;
+  isAllocating = true;
+
   const resident_id = parseInt(document.getElementById('al-resident').value);
   const room_id = parseInt(document.getElementById('al-room').value);
   const alloc_date = document.getElementById('al-date').value || today();
   const checkout_val = document.getElementById('al-checkout').value;
   const checkout_date = (checkout_val && checkout_val.trim() !== '') ? checkout_val : null;
 
-  if (!resident_id || !room_id) { showToast('⚠️ Select resident and room.', 'yellow'); return; }
-
-  // Check if resident already has active allocation
-  const existing = data.allocations.find(a => a.residentId === resident_id && !a.checkoutDate);
-  if (existing) {
-    showToast('⚠️ This resident already has an active room: ' + (existing.roomNumber || 'assigned'), 'yellow');
+  if (!resident_id || !room_id) {
+    showToast('⚠️ Select resident and room.', 'yellow');
+    isAllocating = false;
     return;
   }
 
   const result = await api_AddAllocation({ resident_id, room_id, alloc_date, checkout_date });
-  if (result) {
+  if (result && !result.error) {
     closeModal('modal-allocation');
     await loadAllFromBackend();
     showToast('✅ Room allocated successfully!');
   } else {
-    showToast('❌ Failed to allocate. Check if resident already has a room or room is full.', 'red');
+    showToast('❌ Failed to allocate: ' + (result?.error || 'unknown error'), 'red');
   }
+  isAllocating = false;
 }
 
 async function addFee() {
@@ -2009,7 +2000,7 @@ async function openModal(id) {
   populateResidentSelects();
   // Set today's date on date fields
   const modal = document.getElementById(id);
-  modal.querySelectorAll('input[type=date]').forEach(el => { if (!el.value) el.value = today(); });
+  modal.querySelectorAll('input[type=date]').forEach(el => { if (!el.value && el.id !== 'al-checkout') el.value = today(); });
 }
 
 function closeModal(id) { document.getElementById(id).classList.remove('open'); }
@@ -2036,261 +2027,10 @@ function updateClock() {
   if (el) el.textContent = new Date().toLocaleString('en-PK', { dateStyle: 'medium', timeStyle: 'short' });
 }
 
-// ══════════════════════════════════════════════
-//  EDIT / UPDATE FUNCTIONS
-// ══════════════════════════════════════════════
-
-// ── Edit Resident ──────────────────────────────
-function editResident(id) {
-  const r = data.residents.find(x => x.id === id);
-  if (!r) return;
-  const html = `
-    <div class="modal-overlay open" id="edit-resident-modal">
-      <div class="modal">
-        <div class="modal-head">
-          <h3>✏️ Edit Resident <span style="color:var(--accent)">#${r.id}</span></h3>
-          <button class="modal-close" onclick="document.getElementById('edit-resident-modal').remove()">✕</button>
-        </div>
-        <div class="modal-body">
-          <div class="form-row">
-            <div class="form-group"><label>Full Name</label><input id="er-name" value="${r.name}"></div>
-            <div class="form-group"><label>CNIC</label><input id="er-cnic" value="${r.cnic}"></div>
-          </div>
-          <div class="form-row">
-            <div class="form-group"><label>Phone</label><input id="er-phone" value="${r.phone}"></div>
-            <div class="form-group"><label>Email</label><input id="er-email" value="${r.email || ''}"></div>
-          </div>
-          <div class="form-row">
-            <div class="form-group"><label>Gender</label>
-              <select id="er-gender">
-                <option ${r.gender==='Male'?'selected':''}>Male</option>
-                <option ${r.gender==='Female'?'selected':''}>Female</option>
-              </select>
-            </div>
-            <div class="form-group"><label>Address</label><input id="er-address" value="${r.address || ''}"></div>
-          </div>
-        </div>
-        <div class="modal-footer">
-          <button class="btn btn-ghost" onclick="document.getElementById('edit-resident-modal').remove()">Cancel</button>
-          <button class="btn btn-primary" onclick="saveResident(${id})">💾 Save Changes</button>
-        </div>
-      </div>
-    </div>`;
-  document.body.insertAdjacentHTML('beforeend', html);
-}
-
-async function saveResident(id) {
-  const payload = {
-    name:    document.getElementById('er-name').value.trim(),
-    cnic:    document.getElementById('er-cnic').value.trim(),
-    phone:   document.getElementById('er-phone').value.trim(),
-    email:   document.getElementById('er-email').value.trim(),
-    gender:  document.getElementById('er-gender').value,
-    address: document.getElementById('er-address').value.trim()
-  };
-  const result = await api_UpdateResident(id, payload);
-  if (result) {
-    document.getElementById('edit-resident-modal').remove();
-    await loadAllFromBackend();
-    showToast('✅ Resident updated! Changes reflected in Fees & Complaints.');
-  } else {
-    showToast('❌ Failed to update resident.', 'red');
-  }
-}
-
-// ── Edit Room ──────────────────────────────────
-function editRoom(id) {
-  const r = data.rooms.find(x => x.id === id);
-  if (!r) return;
-  const html = `
-    <div class="modal-overlay open" id="edit-room-modal">
-      <div class="modal">
-        <div class="modal-head">
-          <h3>✏️ Edit Room <span style="color:var(--accent)">${r.number}</span></h3>
-          <button class="modal-close" onclick="document.getElementById('edit-room-modal').remove()">✕</button>
-        </div>
-        <div class="modal-body">
-          <div class="form-row">
-            <div class="form-group"><label>Room Number</label><input id="erm-no" value="${r.number}"></div>
-            <div class="form-group"><label>Floor</label><input id="erm-floor" type="number" value="${r.floor}"></div>
-          </div>
-          <div class="form-row">
-            <div class="form-group"><label>Capacity</label><input id="erm-cap" type="number" value="${r.capacity}"></div>
-            <div class="form-group"><label>Status</label>
-              <select id="erm-status">
-                <option ${r.status==='Available'?'selected':''}>Available</option>
-                <option ${r.status==='Full'?'selected':''}>Full</option>
-                <option ${r.status==='Maintenance'?'selected':''}>Maintenance</option>
-                <option ${r.status==='Partially Occupied'?'selected':''}>Partially Occupied</option>
-              </select>
-            </div>
-          </div>
-        </div>
-        <div class="modal-footer">
-          <button class="btn btn-ghost" onclick="document.getElementById('edit-room-modal').remove()">Cancel</button>
-          <button class="btn btn-primary" onclick="saveRoom(${id})">💾 Save Changes</button>
-        </div>
-      </div>
-    </div>`;
-  document.body.insertAdjacentHTML('beforeend', html);
-}
-
-async function saveRoom(id) {
-  const payload = {
-    room_number: document.getElementById('erm-no').value.trim(),
-    floor:       parseInt(document.getElementById('erm-floor').value),
-    capacity:    parseInt(document.getElementById('erm-cap').value),
-    status:      document.getElementById('erm-status').value
-  };
-  const result = await api_UpdateRoom(id, payload);
-  if (result) {
-    document.getElementById('edit-room-modal').remove();
-    await loadAllFromBackend();
-    showToast('✅ Room updated! Occupancy re-synced.');
-  } else {
-    showToast('❌ Failed to update room.', 'red');
-  }
-}
-
-// ── Checkout Allocation ────────────────────────
-async function checkoutAllocation(id, roomId) {
-  const result = await api_CheckoutAllocation(id, { checkout_date: today(), room_id: roomId });
-  if (result) {
-    await loadAllFromBackend();
-    showToast('✅ Resident checked out. Room count updated.');
-  } else {
-    showToast('❌ Checkout failed.', 'red');
-  }
-}
-
-// ── Edit Fee ───────────────────────────────────
-function editFee(id) {
-  const f = data.fees.find(x => x.id === id);
-  if (!f) return;
-  const html = `
-    <div class="modal-overlay open" id="edit-fee-modal">
-      <div class="modal">
-        <div class="modal-head">
-          <h3>✏️ Edit Fee Record <span style="color:var(--accent)">#${f.id}</span></h3>
-          <button class="modal-close" onclick="document.getElementById('edit-fee-modal').remove()">✕</button>
-        </div>
-        <div class="modal-body">
-          <p style="font-size:12px;color:var(--muted);margin-bottom:16px;">Resident: <strong style="color:var(--text)">${f.residentName}</strong> (FK → #${f.residentId})</p>
-          <div class="form-row">
-            <div class="form-group"><label>Month</label><input id="ef-month" value="${f.month}"></div>
-            <div class="form-group"><label>Amount (PKR)</label><input id="ef-amount" type="number" value="${f.amount}"></div>
-          </div>
-          <div class="form-row">
-            <div class="form-group"><label>Due Date</label><input id="ef-due" type="date" value="${f.dueDate}"></div>
-            <div class="form-group"><label>Status</label>
-              <select id="ef-status">
-                <option ${f.status==='Pending'?'selected':''}>Pending</option>
-                <option ${f.status==='Paid'?'selected':''}>Paid</option>
-              </select>
-            </div>
-          </div>
-        </div>
-        <div class="modal-footer">
-          <button class="btn btn-ghost" onclick="document.getElementById('edit-fee-modal').remove()">Cancel</button>
-          <button class="btn btn-primary" onclick="saveFee(${id})">💾 Save Changes</button>
-        </div>
-      </div>
-    </div>`;
-  document.body.insertAdjacentHTML('beforeend', html);
-}
-
-async function saveFee(id) {
-  const payload = {
-    month:    document.getElementById('ef-month').value.trim(),
-    amount:   parseFloat(document.getElementById('ef-amount').value),
-    due_date: document.getElementById('ef-due').value,
-    status:   document.getElementById('ef-status').value
-  };
-  const result = await api_UpdateFee(id, payload);
-  if (result) {
-    document.getElementById('edit-fee-modal').remove();
-    await loadAllFromBackend();
-    showToast('✅ Fee record updated!');
-  } else {
-    showToast('❌ Failed to update fee.', 'red');
-  }
-}
-
-// ── Edit Complaint ─────────────────────────────
-function editComplaint(id) {
-  const c = data.complaints.find(x => x.id === id);
-  if (!c) return;
-  const html = `
-    <div class="modal-overlay open" id="edit-complaint-modal">
-      <div class="modal">
-        <div class="modal-head">
-          <h3>✏️ Edit Complaint <span style="color:var(--accent)">#${c.id}</span></h3>
-          <button class="modal-close" onclick="document.getElementById('edit-complaint-modal').remove()">✕</button>
-        </div>
-        <div class="modal-body">
-          <p style="font-size:12px;color:var(--muted);margin-bottom:16px;">Resident: <strong style="color:var(--text)">${c.residentName}</strong> (FK → #${c.residentId})</p>
-          <div class="form-group"><label>Complaint Details</label>
-            <textarea id="ec-text">${c.text}</textarea>
-          </div>
-          <div class="form-group"><label>Status</label>
-            <select id="ec-status">
-              <option ${c.status==='Open'?'selected':''}>Open</option>
-              <option ${c.status==='In Progress'?'selected':''}>In Progress</option>
-              <option ${c.status==='Resolved'?'selected':''}>Resolved</option>
-            </select>
-          </div>
-        </div>
-        <div class="modal-footer">
-          <button class="btn btn-ghost" onclick="document.getElementById('edit-complaint-modal').remove()">Cancel</button>
-          <button class="btn btn-primary" onclick="saveComplaint(${id})">💾 Save Changes</button>
-        </div>
-      </div>
-    </div>`;
-  document.body.insertAdjacentHTML('beforeend', html);
-}
-
-async function saveComplaint(id) {
-  const payload = {
-    complaint_text: document.getElementById('ec-text').value.trim(),
-    status:         document.getElementById('ec-status').value
-  };
-  const result = await api_UpdateComplaint(id, payload);
-  if (result) {
-    document.getElementById('edit-complaint-modal').remove();
-    await loadAllFromBackend();
-    showToast('✅ Complaint updated!');
-  } else {
-    showToast('❌ Failed to update complaint.', 'red');
-  }
-}
-
-// Also load admins on page load
-async function loadAdmins() {
-  const admins = await api_GetAdmins();
-  if (!admins) return;
-  const tbody = document.getElementById('admins-table');
-  if (!tbody) return;
-  tbody.innerHTML = admins.map(a => `
-    <tr>
-      <td>#${a.admin_id}</td>
-      <td><strong>${a.full_name}</strong></td>
-      <td>${a.email}</td>
-      <td><span class="badge badge-blue">${a.role}</span></td>
-      <td>${a.created_at ? a.created_at.split('T')[0] : '—'}</td>
-      <td><button class="btn-icon" onclick="deleteAdmin(${a.admin_id})">🗑</button></td>
-    </tr>`).join('');
-}
-
-async function deleteAdmin(id) {
-  const result = await api_DeleteAdmin(id);
-  if (result) { await loadAdmins(); showToast('🗑 Admin deleted.'); }
-}
-
 function copySQL(id) {
   const text = document.getElementById(id).textContent;
   navigator.clipboard.writeText(text).then(() => showToast('📋 Copied to clipboard!'));
 }
-
 </script>
 </body>
 </html>
